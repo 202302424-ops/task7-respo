@@ -1,42 +1,70 @@
-const todoForm = document.getElementById("todoForm");
-const todoInput = document.getElementById("todoInput");
-const todoList = document.getElementById("todoList");
+let todoForm = document.querySelector("#todoForm");
+let todoInput = todoForm.querySelector("input");
+let todoList = document.querySelector("#todoList");
+let submitBtn = todoForm.querySelector("button");
 
-todoForm.addEventListener("submit", function (e) {
-    e.preventDefault();
+let currentEditingLi = null;
 
-    const value = todoInput.value.trim();
-
-    if (value === "") return;
-
-    const li = document.createElement("li");
-
+let createLiElement = (text) => {
+    const newLi = document.createElement("li");
     const span = document.createElement("span");
-    span.textContent = value;
+    span.textContent = text;
+    newLi.appendChild(span);
+    return newLi;
+};
 
-    const removeBtn = document.createElement("button");
-    removeBtn.textContent = "Remove";
+let updateLiElement = (li) => {
+    const updateLi = document.createElement("button");
+    updateLi.textContent = "Update"; // تم التغيير من Edit إلى Update
 
-    removeBtn.addEventListener("click", function () {
+    updateLi.addEventListener("click", () => {
+        todoInput.value = li.querySelector("span").textContent;
+        todoInput.focus();
+        currentEditingLi = li;
+        submitBtn.textContent = "Update";
+    });
+
+    return updateLi;
+};
+
+let deleteLiElement = (li) => {
+    const delLi = document.createElement("button");
+    delLi.textContent = "Remove"; // تم التغيير من Delete إلى Remove
+
+    delLi.addEventListener("click", () => {
+        if (currentEditingLi === li) {
+            currentEditingLi = null;
+            todoInput.value = "";
+            submitBtn.textContent = "add";
+        }
         li.remove();
     });
 
-    const updateBtn = document.createElement("button");
-    updateBtn.textContent = "Update";
+    return delLi;
+};
 
-    updateBtn.addEventListener("click", function () {
-        const newTask = prompt("Enter your task", span.textContent);
+todoForm.addEventListener("submit", (e) => {
+    e.preventDefault();
 
-        if (newTask !== null && newTask.trim() !== "") {
-            span.textContent = newTask;
-        }
-    });
+    let value = todoInput.value.trim();
 
-    li.appendChild(span);
-    li.appendChild(removeBtn);
-    li.appendChild(updateBtn);
+    if (!value) {
+        return;
+    }
 
-    todoList.appendChild(li);
+    if (currentEditingLi) {
+        currentEditingLi.querySelector("span").textContent = value;
+        currentEditingLi = null;
+        submitBtn.textContent = "add";
+    } else {
+        const newli = createLiElement(value);
+        const updateLi = updateLiElement(newli);
+        const delLi = deleteLiElement(newli);
+
+        newli.appendChild(updateLi);
+        newli.appendChild(delLi);
+        todoList.appendChild(newli);
+    }
 
     todoInput.value = "";
 });
